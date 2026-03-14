@@ -1,65 +1,93 @@
-import Image from "next/image";
+"use client";
+
+import { useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import TextEditor, { type TextEditorHandle } from "@/app/components/TextEditor";
+import { requestRevision, saveStoredRevision } from "@/app/lib/revision";
 
 export default function Home() {
+  const router = useRouter();
+  const editorRef = useRef<TextEditorHandle>(null);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleRevise = async () => {
+    const currentDraft = editorRef.current?.getValue().text.trim() ?? draft.trim();
+
+    if (!currentDraft) {
+      setError("Enter some text before requesting a revision.");
+      return;
+    }
+
+    setError("");
+    setIsSubmitting(true);
+
+    try {
+      const revision = await requestRevision(currentDraft);
+      saveStoredRevision(revision, currentDraft);
+      router.push("/revise");
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Unable to revise the current draft.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-5 sm:px-8 sm:py-8">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-[5%] top-[8%] h-56 w-56 rounded-full bg-grey-olive/48 blur-3xl sm:h-80 sm:w-80" />
+        <div className="absolute bottom-[10%] right-[6%] h-64 w-64 rounded-full bg-granite/30 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute inset-x-[28%] top-[18%] h-36 rounded-full bg-khaki-beige/28 blur-3xl" />
+      </div>
+
+      <div className="relative flex h-[80svh] min-h-[560px] w-[80vw] max-w-[1280px] flex-col gap-5 sm:gap-6">
+        <header className="flex flex-col items-center justify-center gap-3 py-2 text-center">
+          <p className="font-sans text-[1.35rem] font-semibold uppercase tracking-[0.48em] text-ink sm:text-[1.8rem]">
+            WRITING
           </p>
+          <div className="h-px w-24 bg-gradient-to-r from-transparent via-khaki-beige to-transparent" />
+        </header>
+
+        <div className="flex min-h-0 flex-1 justify-center">
+          <div className="flex min-h-0 w-full flex-col">
+            <div className="min-h-0 flex-1">
+              <TextEditor
+                ref={editorRef}
+                onChange={({ text }) => {
+                  setDraft(text);
+
+                  if (error) {
+                    setError("");
+                  }
+                }}
+              />
+            </div>
+
+            <div className="mt-4 flex flex-col items-start gap-3">
+              <button
+                type="button"
+                onClick={handleRevise}
+                disabled={isSubmitting || !draft.trim()}
+                className="inline-flex items-center gap-3 rounded-full border border-granite/30 bg-[rgb(242_236_238_/_0.72)] px-6 py-3 font-sans text-base font-semibold text-ink transition hover:border-granite/45 hover:bg-[rgb(255_255_255_/_0.7)] disabled:cursor-not-allowed disabled:opacity-55"
+              >
+                <Sparkles className="h-5 w-5" strokeWidth={2.1} />
+                {isSubmitting ? "Revising..." : "Revise"}
+              </button>
+
+              {error ? (
+                <p className="font-sans text-sm text-[#5c2626]">{error}</p>
+              ) : null}
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

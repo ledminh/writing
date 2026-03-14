@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --palette-grey-olive: #818d92;
+  --palette-granite: #586a6a;
+  --palette-khaki-beige: #b9a394;
+  --palette-silver: #d4c5c7;
+  --palette-lavender: #dad4ef;
+  --background: #c3bcc8;
+  --foreground: #22282a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-grey-olive: var(--palette-grey-olive);
+  --color-granite: var(--palette-granite);
+  --color-khaki-beige: var(--palette-khaki-beige);
+  --color-silver: var(--palette-silver);
+  --color-lavender: var(--palette-lavender);
+  --color-paper: var(--background);
+  --color-ink: var(--foreground);
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-newsreader);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(circle at top left, rgb(88 106 106 / 0.5), transparent 28%),
+    radial-gradient(
+      circle at top right,
+      rgb(129 141 146 / 0.34),
+      transparent 25%
+    ),
+    linear-gradient(
+      138deg,
+      rgb(110 121 126 / 0.92) 0%,
+      rgb(88 106 106 / 0.94) 22%,
+      rgb(185 163 148 / 0.88) 54%,
+      rgb(212 197 199 / 0.88) 77%,
+      rgb(218 212 239 / 0.86) 100%
+    );
+  font-family: var(--font-newsreader), serif;
+}
+
+::selection {
+  background: rgb(88 106 106 / 0.28);
+}
+
+button {
+  font: inherit;
+}
+
+.editor-surface {
+  min-height: 100%;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: clamp(1.01rem, 0.91rem + 0.42vw, 1.28rem);
+  line-height: 1.85;
+  outline: none !important;
+}
+
+.editor-surface,
+.editor-surface:focus,
+.editor-surface:focus-visible,
+.editor-surface:focus-within {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.editor-surface:empty::before {
+  content: attr(data-placeholder);
+  color: rgb(88 106 106 / 0.72);
+  pointer-events: none;
+}
+
+.editor-surface > * + * {
+  margin-top: 1rem;
+}
+
+.editor-surface h1,
+.editor-surface h2,
+.editor-surface h3 {
+  font-family: var(--font-manrope), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  color: #273434;
+}
+
+.editor-surface h1 {
+  font-size: clamp(3rem, 2.64rem + 1.9vw, 4.8rem);
+}
+
+.editor-surface h2 {
+  font-size: clamp(2.4rem, 2.08rem + 1.35vw, 3.5rem);
+}
+
+.editor-surface h3 {
+  font-size: clamp(2rem, 1.78rem + 1vw, 2.85rem);
+}
+
+.editor-surface a {
+  color: var(--palette-granite);
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.editor-surface pre {
+  overflow-x: auto;
+  border: 1px solid rgb(88 106 106 / 0.16);
+  border-radius: 1.35rem;
+  background: rgb(88 106 106 / 0.16);
+  padding: 1.35rem 1.55rem;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 1.25rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.text-editor-shell {
+  resize: none !important;
+}
+
+.text-editor-shell::-webkit-resizer,
+.text-editor-shell::-webkit-scrollbar-corner,
+.editor-surface::-webkit-resizer,
+.editor-surface::-webkit-scrollbar-corner {
+  appearance: none;
+  background: transparent;
+  display: none;
+  height: 0;
+  width: 0;
 }
