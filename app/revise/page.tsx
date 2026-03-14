@@ -64,15 +64,15 @@ export default function RevisePage() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden px-4 py-4 sm:px-6 sm:py-6">
+    <main className="relative min-h-screen overflow-x-hidden lg:overflow-hidden px-4 py-4 sm:px-6 sm:py-6">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-[4%] top-[8%] h-64 w-64 rounded-full bg-grey-olive/40 blur-3xl" />
         <div className="absolute bottom-[12%] right-[4%] h-72 w-72 rounded-full bg-khaki-beige/24 blur-3xl" />
       </div>
 
       <div className="relative grid min-h-[calc(100vh-2rem)] grid-cols-1 gap-6 lg:h-[calc(100vh-2rem)] lg:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] lg:gap-8 lg:overflow-hidden">
-        <section className="min-h-0 lg:overflow-y-auto lg:pr-4">
-          <div className="flex h-full min-h-[24rem] flex-col rounded-[2rem] border border-white/16 bg-[rgb(235_228_232_/_0.18)] px-6 py-6 backdrop-blur-md sm:px-8 sm:py-8 lg:min-h-full">
+        <section className="min-h-0 overflow-hidden lg:pr-4">
+          <div className="flex h-full min-h-[24rem] min-w-0 flex-col overflow-hidden rounded-[2rem] border border-white/16 bg-[rgb(235_228_232_/_0.18)] px-6 py-6 backdrop-blur-md sm:px-8 sm:py-8 lg:min-h-full">
             <header className="mb-6 flex items-center gap-3">
               <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-granite/30 bg-[rgb(255_255_255_/_0.48)] text-[#314040]">
                 <Sparkles className="h-5 w-5" strokeWidth={2.1} />
@@ -87,9 +87,11 @@ export default function RevisePage() {
               </div>
             </header>
 
-            <article className="min-h-0 flex-1 whitespace-pre-wrap rounded-[1.75rem] border border-granite/16 bg-[rgb(255_255_255_/_0.26)] px-6 py-6 text-[1.01rem] leading-[1.85] text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.18)] sm:px-8 sm:py-8 sm:text-[1.28rem]">
-              {revision || "The next revision will appear here."}
-            </article>
+            <div className="scroll-shell min-h-0 flex-1 rounded-[1.75rem] border border-granite/16 bg-[rgb(255_255_255_/_0.26)] p-1 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.18)]">
+              <article className="revision-surface scroll-frame h-full overflow-y-auto overflow-x-hidden whitespace-pre-wrap rounded-[calc(1.75rem-4px)] px-5 py-5 pr-3 text-[1.01rem] leading-[1.85] text-ink sm:px-7 sm:py-7 sm:pr-4 sm:text-[1.28rem]">
+                {revision || "The next revision will appear here."}
+              </article>
+            </div>
           </div>
         </section>
 
